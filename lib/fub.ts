@@ -180,7 +180,7 @@ export async function fetchOpenTasks(max = 20000): Promise<FubTask[]> {
   return all.filter((t) => !t.isCompleted);
 }
 
-export async function updateFubTask(taskId: number, patch: { isCompleted?: boolean; name?: string; dueDate?: string }) {
+export async function updateFubTask(taskId: number, patch: { isCompleted?: boolean; name?: string; dueDate?: string; dueDateTime?: string }) {
   return fubFetch(`/tasks/${taskId}`, { method: "PUT", body: JSON.stringify(patch) });
 }
 

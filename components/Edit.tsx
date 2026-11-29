@@ -41,3 +41,17 @@ export function EditPanel({ id, children }: { id: string; children: React.ReactN
   if (!open) return null;
   return <div className="mt-2 rounded-xl border border-gold/40 bg-amber-50/60 p-3">{children}</div>;
 }
+
+// Any text (like a task's name) that opens its edit panel when clicked
+export function EditTrigger({ id, children, className = "" }: { id: string; children: React.ReactNode; className?: string }) {
+  return (
+    <button
+      type="button"
+      title="Click to edit"
+      onClick={() => window.dispatchEvent(new CustomEvent("toggle-edit", { detail: id }))}
+      className={`text-left hover:text-gold-dark hover:underline ${className}`}
+    >
+      {children}
+    </button>
+  );
+}
