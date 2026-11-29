@@ -6,6 +6,8 @@ import { createClient } from "@/lib/supabase/server";
 import { FOLLOW_UPS, LISTS, isListKey, defaultStage, type ListKey } from "@/lib/constants";
 import { addDaysISO, todayISO } from "@/lib/dates";
 import { saveNote } from "@/lib/saveNote";
+import { to12h } from "@/lib/format";
+import { easternToISO } from "@/lib/dates";
 import { contactList, flatFields, type ContactKind } from "@/lib/contact";
 import { updateFubNote, fubConfigured, updateFubTask, deleteFubTask } from "@/lib/fub";
 import type { Person } from "@/lib/types";
@@ -338,14 +340,22 @@ export async function editTask(taskId: string, personId: string | null, fd: Form
   const patch: Record<string, unknown> = {};
   const title = str(fd, "title");
   const due = str(fd, "due_date");
+  const time = fd.has("due_time") ? str(fd, "due_time") : undefined;
+  const type = str(fd, "type");
   if (title) patch.title = title;
   if (due) patch.due_date = due;
+  if (time !== undefined) patch.due_time = to12h(time);
+  if (type) patch.type = type;
   if (Object.keys(patch).length) {
     await supabase.from("tasks").update(patch).eq("id", taskId);
     const fid = await fubTaskId(supabase, taskId);
     if (fid) {
       try {
-        await updateFubTask(fid, { name: title ?? undefined, dueDate: due ?? undefined });
+        await updateFubTask(fid, {
+          name: title ?? undefined,
+          dueDate: due ?? undefined,
+          dueDateTime: due && time ? easternToISO(due, time) : undefined,
+        });
       } catch {}
     }
   }

@@ -27,6 +27,7 @@ import { MicButton } from "@/components/MicButton";
 import { SubmitButton } from "@/components/SubmitButton";
 import { ConfirmButton } from "@/components/ConfirmButton";
 import { Tabs } from "@/components/Tabs";
+import { TaskRow } from "@/components/TaskRow";
 import { EventForm } from "@/components/EventForm";
 import { Edit, EditButton, EditPanel } from "@/components/Edit";
 import { contactList, type ContactKind } from "@/lib/contact";
@@ -419,28 +420,8 @@ export default async function PersonPage({ params, searchParams }: { params: Pro
           <section className="card">
             <h2 className="mb-3 text-lg font-bold">✅ Follow-ups {tasks?.length ? <span className="text-stone-400">({tasks.length})</span> : null}</h2>
             {tasks?.length ? (
-              <ul className="mb-4 space-y-2">
-                {tasks.map((t) => (
-                  <li key={t.id} className="flex items-start gap-3 rounded-xl bg-stone-50 px-3 py-2.5">
-                    <form action={completeTask.bind(null, t.id)}>
-                      <SubmitButton className="mt-0.5 flex h-6 w-6 items-center justify-center rounded-full border-2 border-stone-300 text-xs text-transparent hover:border-gold hover:text-gold" pendingText="✓">✓</SubmitButton>
-                    </form>
-                    <div className="min-w-0 flex-1">
-                      <p className="font-medium">{t.title}</p>
-                      <p className={`text-sm ${t.due_date < today ? "text-red-600" : "text-stone-500"}`}>{dueLabel(t.due_date)}</p>
-                      <Edit label="Edit follow-up">
-                        <form action={editTask.bind(null, t.id, person.id)} className="space-y-2">
-                          <input name="title" defaultValue={t.title} required className="input py-2" />
-                          <input name="due_date" type="date" defaultValue={t.due_date} className="input py-2" />
-                          <div className="flex gap-2">
-                            <SubmitButton className="btn-gold px-3 py-1.5 text-sm">Save</SubmitButton>
-                            <button formAction={deleteTask.bind(null, t.id)} className="btn-light px-3 py-1.5 text-sm text-red-700">Delete</button>
-                          </div>
-                        </form>
-                      </Edit>
-                    </div>
-                  </li>
-                ))}
+              <ul className="-mx-5 mb-4">
+                {tasks.map((t) => <TaskRow key={t.id} t={t} />)}
               </ul>
             ) : (
               <p className="mb-4 text-stone-500">No follow-up set.</p>

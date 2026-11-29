@@ -40,3 +40,11 @@ export function dueLabel(iso: string): string {
   if (iso === addDaysISO(today, 1)) return "Tomorrow";
   return prettyDate(iso);
 }
+
+// "2026-12-01" + "14:00" in Orlando time -> an exact moment (handles daylight saving)
+export function easternToISO(date: string, time: string): string {
+  const guess = new Date(`${date}T${time}:00Z`);
+  const shown = new Date(guess.toLocaleString("en-US", { timeZone: TZ }));
+  const asUTC = new Date(guess.toLocaleString("en-US", { timeZone: "UTC" }));
+  return new Date(guess.getTime() + (asUTC.getTime() - shown.getTime())).toISOString();
+}
