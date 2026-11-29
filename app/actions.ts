@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { headers } from "next/headers";
 import { createClient } from "@/lib/supabase/server";
 import { FOLLOW_UPS, LISTS, isListKey, defaultStage, type ListKey } from "@/lib/constants";
 import { addDaysISO, todayISO } from "@/lib/dates";
@@ -196,6 +197,16 @@ export async function deletePerson(personId: string, list: ListKey) {
 
 // ---------- To-dos ----------
 
+// Back to the page they were on, with a message (used when Follow Up Boss refuses a change)
+async function backWith(msg: string): Promise<never> {
+  const ref = (await headers()).get("referer") ?? "/tasks";
+  const url = new URL(ref);
+  url.searchParams.set("msg", msg);
+  redirect(url.pathname + url.search);
+}
+
+const fubMsg = (e: unknown) => `Saved in your hub, but Follow Up Boss didn't take the change: ${e instanceof Error ? e.message : String(e)}`;
+
 async function fubTaskId(supabase: Awaited<ReturnType<typeof db>>, taskId: string) {
   const { data } = await supabase.from("tasks").select("fub_task_id").eq("id", taskId).single();
   return data?.fub_task_id && fubConfigured() ? Number(data.fub_task_id) : null;
@@ -208,7 +219,10 @@ export async function completeTask(taskId: string) {
   if (fid) {
     try {
       await updateFubTask(fid, { isCompleted: true });
-    } catch {}
+    } catch (e) {
+      revalidatePath("/", "layout");
+      await backWith(fubMsg(e));
+    }
   }
   revalidatePath("/", "layout");
 }
@@ -220,7 +234,10 @@ export async function undoTask(taskId: string) {
   if (fid) {
     try {
       await updateFubTask(fid, { isCompleted: false });
-    } catch {}
+    } catch (e) {
+      revalidatePath("/", "layout");
+      await backWith(fubMsg(e));
+    }
   }
   revalidatePath("/", "layout");
 }
@@ -356,7 +373,10 @@ export async function editTask(taskId: string, personId: string | null, fd: Form
           dueDate: due ?? undefined,
           dueDateTime: due && time ? easternToISO(due, time) : undefined,
         });
-      } catch {}
+      } catch (e) {
+        revalidatePath("/", "layout");
+        await backWith(fubMsg(e));
+      }
     }
   }
   revalidatePath("/", "layout");
@@ -368,7 +388,9 @@ export async function deleteTask(taskId: string) {
   if (fid) {
     try {
       await deleteFubTask(fid);
-    } catch {}
+    } catch (e) {
+      await backWith(`Not deleted: Follow Up Boss didn't allow it. ${e instanceof Error ? e.message : String(e)}`);
+    }
   }
   await supabase.from("tasks").delete().eq("id", taskId);
   revalidatePath("/", "layout");

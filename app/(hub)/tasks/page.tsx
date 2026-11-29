@@ -17,8 +17,8 @@ const TABS = [
 ] as const;
 type TabKey = (typeof TABS)[number]["key"];
 
-export default async function TasksPage({ searchParams }: { searchParams: Promise<{ type?: string; tab?: string }> }) {
-  const { type, tab } = await searchParams;
+export default async function TasksPage({ searchParams }: { searchParams: Promise<{ type?: string; tab?: string; msg?: string }> }) {
+  const { type, tab, msg } = await searchParams;
   const supabase = await createClient();
   let q = supabase.from("tasks").select("*, people(name, list, phone)").is("done_at", null).order("due_date").order("created_at");
   if (type) q = q.eq("type", type);
@@ -39,6 +39,7 @@ export default async function TasksPage({ searchParams }: { searchParams: Promis
     <div>
       <h1 className="h1 mb-5">✅ Tasks</h1>
       <div className="mb-5"><OkBanner /></div>
+      {msg && <div className="mb-5 rounded-2xl border border-amber-300 bg-amber-50 px-5 py-3">{msg}</div>}
 
       <div className="mb-4 grid grid-cols-3 gap-2 sm:gap-3">
         {TABS.map((t) => (

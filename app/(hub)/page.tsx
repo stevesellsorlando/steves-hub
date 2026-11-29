@@ -6,7 +6,8 @@ import { EventList } from "@/components/EventList";
 import { TZ, todayISO } from "@/lib/dates";
 import type { Task } from "@/lib/types";
 
-export default async function Home() {
+export default async function Home({ searchParams }: { searchParams: Promise<{ msg?: string }> }) {
+  const { msg } = await searchParams;
   const supabase = await createClient();
   const today = todayISO();
   const { data: due } = await supabase
@@ -29,6 +30,7 @@ export default async function Home() {
       </div>
 
       <OkBanner />
+      {msg && <div className="rounded-2xl border border-amber-300 bg-amber-50 px-5 py-3">{msg}</div>}
 
       <div className="grid gap-3 sm:grid-cols-3">
         <Link href="/people/new?list=probate" className="btn-gold py-4">📜 Log a probate call</Link>
