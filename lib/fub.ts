@@ -37,8 +37,11 @@ export async function fubFetch<T = any>(pathOrUrl: string, init: RequestInit = {
       await sleep(4000 + Math.random() * 1000);
       continue;
     }
-    if (res.status === 401 || res.status === 403) {
+    if (res.status === 401) {
       throw new Error("Follow Up Boss didn't accept the keys. Check FUB_API_KEY and FUB_SYSTEM_KEY in Vercel.");
+    }
+    if (res.status === 403) {
+      throw new Error(`Follow Up Boss says your account isn't allowed to change this (${(await res.text()).slice(0, 160)})`);
     }
     if (!res.ok) throw new Error(`Follow Up Boss error ${res.status}: ${(await res.text()).slice(0, 200)}`);
     return (await res.json()) as T;
