@@ -57,16 +57,16 @@ export function LandingForm({ src }: { src: string }) {
 
   if (!kind) {
     return (
-      <div className="grid grid-cols-2 gap-3 sm:gap-4">
+      <div className="grid grid-cols-2 gap-3">
         {BUTTONS.map(({ k, icon, label, sub }) => (
           <button
             key={k}
             onClick={() => setKind(k)}
-            className={`rounded-3xl border-2 border-gold bg-gold px-3 py-6 text-center text-black shadow-lg sm:px-6 sm:py-8 transition hover:bg-gold-light active:scale-[0.98] ${k === "Estate" ? "col-span-2" : ""}`}
+            className={`rounded-2xl border-2 border-gold bg-gold px-3 py-4 text-center text-black shadow-lg sm:px-5 sm:py-5 transition hover:bg-gold-light active:scale-[0.98] ${k === "Estate" ? "col-span-2" : ""}`}
           >
-            <span className="block text-4xl">{icon}</span>
-            <span className="mt-2 block text-xl font-extrabold sm:text-2xl">{label}</span>
-            <span className="mt-1 block text-sm font-medium">{sub}</span>
+            <span className="block text-3xl">{icon}</span>
+            <span className="mt-1 block text-lg font-extrabold leading-tight sm:text-xl">{label}</span>
+            <span className="mt-0.5 block text-sm font-medium">{sub}</span>
           </button>
         ))}
       </div>
