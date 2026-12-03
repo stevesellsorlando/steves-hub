@@ -26,7 +26,10 @@ export default async function Landing({ searchParams }: { searchParams: Promise<
         <footer className="mt-6 space-y-1 text-sm text-stone-500">
           <p className="text-base font-semibold text-stone-300">Steve Dalton</p>
           <p>
-            <a href="tel:+14073106558" className="text-gold hover:underline">407-310-6558</a> · <a href="https://royaltyreb.com" className="text-gold hover:underline">royaltyreb.com</a>
+            <a href="tel:+14073106558" className="text-gold hover:underline">407-310-6558</a>
+          </p>
+          <p>
+            <a href="https://royaltyreb.com" className="text-gold hover:underline">royaltyreb.com</a>
           </p>
           <p>
             <a href="/privacy" className="hover:underline">Privacy</a>
