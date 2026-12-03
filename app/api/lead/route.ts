@@ -21,7 +21,9 @@ export async function POST(request: NextRequest) {
   // Bots fill in the hidden "website" box; people never see it
   if (clean(body.website)) return NextResponse.json({ ok: true });
 
-  const kind = body.kind === "Seller" ? "Seller" : "Buyer";
+  const kind = body.kind === "Seller" ? "Seller" : body.kind === "Estate" ? "Estate" : "Buyer";
+  const label = kind === "Estate" ? "Estate Planning Concierge" : kind;
+  const note = clean(body.note, 1000);
   const name = clean(body.name, 80);
   const phone = clean(body.phone, 30);
   const email = clean(body.email, 120).toLowerCase();
@@ -60,11 +62,11 @@ export async function POST(request: NextRequest) {
         list: "client",
         name,
         stage: "Lead",
-        buyer_seller: kind,
+        buyer_seller: kind === "Estate" ? null : kind,
         lead_source: source,
         phone: phone || null,
         email: email || null,
-        tags: ["Landing page", kind],
+        tags: ["Landing page", label],
       })
       .select("id")
       .single();
@@ -76,15 +78,15 @@ export async function POST(request: NextRequest) {
     user_id: userId,
     person_id: personId,
     kind: "note",
-    body: `🎯 New ${kind.toLowerCase()} lead from the landing page (${source}).\n${[name, phone, email].filter(Boolean).join(" · ")}`,
+    body: `🎯 New ${label} lead from the landing page (${source}).\n${[name, phone, email].filter(Boolean).join(" · ")}${note ? `\nWhat they're looking for: ${note}` : ""}`,
   });
-  await admin.from("tasks").insert({ user_id: userId, person_id: personId, title: `Call new ${kind.toLowerCase()} lead: ${name}`, type: "Client", due_date: todayISO() });
+  await admin.from("tasks").insert({ user_id: userId, person_id: personId, title: `Call new ${label} lead: ${name}`, type: "Client", due_date: todayISO() });
 
   // Also into Follow Up Boss, so its lead rules and action plans run (the daily sync links the two, no doubles)
   if (fubConfigured()) {
     const [firstName, ...rest] = name.split(/\s+/);
     try {
-      await sendFubLead({ firstName, lastName: rest.join(" "), email, phone, kind, source, message: `${kind} lead from Steve's Hub landing page (${source}).` });
+      await sendFubLead({ firstName, lastName: rest.join(" "), email, phone, kind, source, message: `${label} lead from Steve's Hub landing page (${source}).${note ? ` What they're looking for: ${note}` : ""}` });
     } catch {}
   }
 
@@ -96,8 +98,8 @@ export async function POST(request: NextRequest) {
       await sendEmail(
         token,
         me,
-        `🎯 New ${kind} lead: ${name}`,
-        `New ${kind.toLowerCase()} lead from your landing page (${source}).\n\nName: ${name}\nPhone: ${phone || "-"}\nEmail: ${email || "-"}\n\nOpen their card: ${link}\n\nA "call today" follow-up is on your Tasks list.`,
+        `🎯 New ${label} lead: ${name}`,
+        `New ${label} lead from your landing page (${source}).\n\nName: ${name}\nPhone: ${phone || "-"}\nEmail: ${email || "-"}${note ? `\nWhat they're looking for: ${note}` : ""}\n\nOpen their card: ${link}\n\nA "call today" follow-up is on your Tasks list.`,
       );
     }
   } catch {}

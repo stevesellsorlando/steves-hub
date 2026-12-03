@@ -147,7 +147,7 @@ export async function updateFubNote(fubNoteId: number, body: string) {
 }
 
 // Sends a new lead to Follow Up Boss the recommended way (an "event"), so its lead rules and action plans run
-export async function sendFubLead(lead: { firstName: string; lastName: string; email: string; phone: string; kind: "Buyer" | "Seller"; source: string; message: string }) {
+export async function sendFubLead(lead: { firstName: string; lastName: string; email: string; phone: string; kind: "Buyer" | "Seller" | "Estate"; source: string; message: string }) {
   return fubFetch("/events", {
     method: "POST",
     body: JSON.stringify({
@@ -160,7 +160,7 @@ export async function sendFubLead(lead: { firstName: string; lastName: string; e
         lastName: lead.lastName,
         emails: lead.email ? [{ value: lead.email }] : [],
         phones: lead.phone ? [{ value: lead.phone }] : [],
-        tags: ["Landing page", lead.kind],
+        tags: ["Landing page", lead.kind === "Estate" ? "Estate Planning Concierge" : lead.kind],
       },
     }),
   });
