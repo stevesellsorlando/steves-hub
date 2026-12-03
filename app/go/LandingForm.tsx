@@ -2,12 +2,19 @@
 
 import { useState } from "react";
 
-type Kind = "Buyer" | "Seller";
+type Kind = "Buyer" | "Seller" | "Estate";
 
 const COPY: Record<Kind, { title: string; sub: string; button: string }> = {
   Buyer: { title: "Let's find your next home", sub: "Tell us how to reach you, and Steve will call you to talk about what you're looking for.", button: "Help me find a home" },
   Seller: { title: "Thinking about selling?", sub: "Tell us how to reach you, and Steve will call you with a free home value and a plan to sell.", button: "Get my home's value" },
+  Estate: { title: "Estate Planning Concierge List", sub: "Tell us how to reach you and what you're looking for, and Steve will call you.", button: "Join the list" },
 };
+
+const BUTTONS: { k: Kind; icon: string; label: string; sub: string }[] = [
+  { k: "Buyer", icon: "🏡", label: "I'm Buying", sub: "Find your next home" },
+  { k: "Seller", icon: "💰", label: "I'm Selling", sub: "Get your home's value" },
+  { k: "Estate", icon: "📜", label: "Estate Planning Concierge List", sub: "Join the list" },
+];
 
 export function LandingForm({ src }: { src: string }) {
   const [kind, setKind] = useState<Kind | null>(null);
@@ -24,7 +31,7 @@ export function LandingForm({ src }: { src: string }) {
       const res = await fetch("/api/lead", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ kind, src, name: f.get("name"), phone: f.get("phone"), email: f.get("email"), consent: f.get("consent") === "on", website: f.get("website") }),
+        body: JSON.stringify({ kind, src, name: f.get("name"), phone: f.get("phone"), email: f.get("email"), note: f.get("note"), consent: f.get("consent") === "on", website: f.get("website") }),
       });
       const j = await res.json();
       if (j.ok) setDone(true);
@@ -51,15 +58,15 @@ export function LandingForm({ src }: { src: string }) {
   if (!kind) {
     return (
       <div className="grid grid-cols-2 gap-3 sm:gap-4">
-        {(["Buyer", "Seller"] as Kind[]).map((k) => (
+        {BUTTONS.map(({ k, icon, label, sub }) => (
           <button
             key={k}
             onClick={() => setKind(k)}
-            className="rounded-3xl border-2 border-gold bg-gold px-3 py-6 text-center text-black shadow-lg sm:px-6 sm:py-8 transition hover:bg-gold-light active:scale-[0.98]"
+            className={`rounded-3xl border-2 border-gold bg-gold px-3 py-6 text-center text-black shadow-lg sm:px-6 sm:py-8 transition hover:bg-gold-light active:scale-[0.98] ${k === "Estate" ? "col-span-2" : ""}`}
           >
-            <span className="block text-4xl">{k === "Buyer" ? "🏡" : "💰"}</span>
-            <span className="mt-2 block text-xl font-extrabold sm:text-2xl">{k === "Buyer" ? "I'm Buying" : "I'm Selling"}</span>
-            <span className="mt-1 block text-sm font-medium">{k === "Buyer" ? "Find your next home" : "Get your home's value"}</span>
+            <span className="block text-4xl">{icon}</span>
+            <span className="mt-2 block text-xl font-extrabold sm:text-2xl">{label}</span>
+            <span className="mt-1 block text-sm font-medium">{sub}</span>
           </button>
         ))}
       </div>
@@ -77,11 +84,14 @@ export function LandingForm({ src }: { src: string }) {
       <input name="name" required autoComplete="name" placeholder="Your name" className="w-full rounded-xl border border-stone-600 bg-black px-4 py-3.5 text-lg text-white placeholder:text-stone-500 focus:border-gold focus:outline-none" />
       <input name="phone" type="tel" autoComplete="tel" placeholder="Phone number" className="w-full rounded-xl border border-stone-600 bg-black px-4 py-3.5 text-lg text-white placeholder:text-stone-500 focus:border-gold focus:outline-none" />
       <input name="email" type="email" autoComplete="email" placeholder="Email" className="w-full rounded-xl border border-stone-600 bg-black px-4 py-3.5 text-lg text-white placeholder:text-stone-500 focus:border-gold focus:outline-none" />
+      {kind === "Estate" && (
+        <textarea name="note" rows={4} maxLength={1000} placeholder="What are you looking for?" className="w-full rounded-xl border border-stone-600 bg-black px-4 py-3.5 text-lg text-white placeholder:text-stone-500 focus:border-gold focus:outline-none" />
+      )}
       <input name="website" tabIndex={-1} autoComplete="off" className="hidden" aria-hidden="true" />
       <label className="flex items-start gap-3 text-sm text-stone-400">
         <input name="consent" type="checkbox" required className="mt-0.5 h-5 w-5 shrink-0 accent-[#c9a24a]" />
         <span>
-          I agree that Royalty Real Estate Boutique may contact me by phone call, text message or email about buying or selling real estate. Message and data rates may apply. I can opt out anytime.{" "}
+          I agree that Royalty Real Estate Boutique may contact me by phone call, text message or email about {kind === "Estate" ? "real estate and estate planning" : "buying or selling real estate"}. Message and data rates may apply. I can opt out anytime.{" "}
           <a href="/privacy" className="underline hover:text-gold">Privacy</a>
         </span>
       </label>
